@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IOS一键上数据号</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            max-width: 100%;
+            min-width: 100%;
+        }
+        h1, h2 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .announcement {
+            background-color: #f0ad4e;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        form {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            margin: 20px auto;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="black" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 12px;
+            padding-right: 30px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #4cae4c;
+        }
+        .message {
+            color: #d9534f;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+    <script>
+        function submitData() {
+            const url = document.getElementById('url').value;
+            const game = document.getElementById('game').value;
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = ''; // 清空之前的提示信息
+
+            fetch('/api/proxy.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ url: url, game: game })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    return response.json().then(data => {
+                        const message = data.message || '网络异常，请稍后重试。';
+                        switch (response.status) {
+                            case 403:
+                                messageDiv.textContent = '请求错误，请检查参数！';
+                                break;
+                            case 500:
+                                messageDiv.textContent = '服务器错误';
+                                break;
+                            case 400:
+                                messageDiv.textContent = '上号失败，请检查数据号URL是否正确！！';
+                                break;
+                            default:
+                                messageDiv.textContent = '网络异常，请稍后重试';
+                                break;
+                        }
+                        throw new Error(`Network response was not ok: ${response.statusText}`);
+                    });
+                }
+            })
+            .then(data => {
+                if (data.status === 'success') {
+                    const successMessageDiv = document.getElementById('message');
+                    successMessageDiv.textContent = '上号成功，请允许打开游戏!!';
+                    window.location.href = data.url;
+                } else {
+                    const errorMessageDiv = document.getElementById('message');
+                    errorMessageDiv.textContent = data.message || '上号失败，请检查数据号URL是否正确！！';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+    </script>
+</head>
+<body>
+
+    <div class="announcement">
+        公告：本站一键上数据号公益并且仅供参考，不承担任何因使用或无法使用本网站信息所造成的损失或责任。点击加群636454793：<a href="https://qm.qq.com/q/HdW5Hh5ueu" target="_blank">交流群</a>
+    </div>
+    <form onsubmit="event.preventDefault(); submitData();">
+        <label for="url">数据号URL:</label>
+        <input type="text" id="url" name="url" required placeholder="请输入完整数据号URL例如：_Callback({xxxxx});">
+        <label for="game">选择游戏:</label>
+        <select id="game" name="game" required>
+            <option value="1">和平精英</option>
+            <option value="2">王者荣耀</option>
+            <option value="3">暗区突围</option>
+            <option value="4">穿越火线</option>
+        </select>
+        <button type="submit">提交</button>
+        <br>
+        <button type="button" onclick="window.location.href='https://qm.qq.com/q/HdW5Hh5ueu'">加入交流</button>
+        <div id="message" class="message"></div>
+    </form>
+    <div style="background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); max-width: 400px; margin: 20px auto;">
+        <h2 style="color: #333; text-align: center; margin-bottom: 10px;">数据号上号教程</h2>
+        <p style="color: #666; line-height: 1.6;">
+            1. 请确保您已经安装了指定的游戏应用。<br>
+            2. 输入_Callback开头的数据号完整URL。<br>
+            3. 选择您要玩的游戏。<br>
+            4. 点击“提交”按钮，系统将自动为您处理数据。<br>
+            5. 如果一切顺利，您将被重定向到游戏，允许打开游戏即可。
+        </p>
+    </div>
+</body>
+</html>
